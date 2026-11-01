@@ -98,11 +98,14 @@ export const en: Record<keyof typeof de, string> = {
   "gewicht.needTwoPoints": "At least two measurements are needed for the chart.",
   "gewicht.noMeasurements": "No measurements yet",
 
-  "batch.title": "Batch entry: weight & size",
+  "batch.title": "Batch entry",
+  "batch.tabWeight": "Weight & size",
+  "batch.tabEvent": "Event",
   "batch.animal": "Tortoise",
   "batch.nothingEntered": "Please enter at least one value.",
   "batch.noActive": "No active tortoises.",
   "batch.partialFailure": "Saving failed for: {names}",
+  "batch.eventNothingSelected": "Please select at least one tortoise.",
 
   "fotos.uploading": "Uploading …",
   "fotos.dropPrefix": "Drag photos here or ",

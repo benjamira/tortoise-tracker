@@ -98,11 +98,14 @@ export const de = {
   "gewicht.needTwoPoints": "Mindestens zwei Messwerte für den Graphen nötig.",
   "gewicht.noMeasurements": "Noch keine Messungen",
 
-  "batch.title": "Sammel-Eingabe: Gewicht & Größe",
+  "batch.title": "Sammel-Eingabe",
+  "batch.tabWeight": "Gewicht & Größe",
+  "batch.tabEvent": "Ereignis",
   "batch.animal": "Tier",
   "batch.nothingEntered": "Bitte mindestens einen Wert eingeben.",
   "batch.noActive": "Keine aktiven Schildkröten vorhanden.",
   "batch.partialFailure": "Speichern fehlgeschlagen für: {names}",
+  "batch.eventNothingSelected": "Bitte mindestens ein Tier auswählen.",
 
   "fotos.uploading": "Lädt hoch …",
   "fotos.dropPrefix": "Fotos hierher ziehen oder ",
