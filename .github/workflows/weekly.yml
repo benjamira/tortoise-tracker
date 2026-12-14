@@ -1,0 +1,66 @@
+name: weekly
+# Woechentlicher Neubau mit frischen Basis-Images nach gruenen Tests: Tests -> Patch-Tag (wie release.yml) -> docker.yml
+# Ausgerollt wird ueber das Compose-Repo (Renovate-PR, Merge durch den Nutzer).
+on:
+  schedule:
+    - cron: "15 4 * * 1"  # Montag 04:15 UTC
+  workflow_dispatch:
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - working-directory: backend
+        env:
+          DATA_DIR: ${{ runner.temp }}/data
+        run: python -m pytest -q
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - working-directory: frontend
+        run: |
+          npm install
+          npm run build
+  release:
+    needs: [backend-tests, frontend-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - id: tag
+        run: |
+          last=$(git tag --list 'v*' --sort=-v:refname | head -n1)
+          IFS=. read -r major minor patch <<<"${last#v}"
+          version="v${major}.${minor}.$((patch + 1))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$version" -m "Woechentlicher Neubau"
+          git push origin "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Images fuer den neuen Tag bauen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run docker.yml --ref "${{ steps.tag.outputs.version }}"
