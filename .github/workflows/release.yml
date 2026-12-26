@@ -1,9 +1,9 @@
 name: Release
 
-# On every merge to main: bump the version and create a `vX.Y.Z` tag, then kick
-# off the image build for that tag. Bump level from the commit messages
-# (Conventional Commits): fix: -> patch, feat: -> minor, BREAKING CHANGE -> major;
-# default is patch. Nothing to publish -> no tag, no build.
+# On every merge to main: create a `vMAJOR.MINOR.TIMESTAMP` tag (e.g. v1.7.202612262212,
+# German time), then kick off the image build for that tag. Bump level from the commit
+# messages (Conventional Commits): feat: -> minor, BREAKING CHANGE -> major, everything
+# else only gets a new timestamp.
 on:
   push:
     branches: [main]
@@ -27,9 +27,23 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           default_bump: patch
+          dry_run: true  # only determines major.minor, the tag is created below
+
+      - id: tag
+        if: steps.bump.outputs.new_version != ''
+        env:
+          NEXT: ${{ steps.bump.outputs.new_version }}
+        run: |
+          IFS=. read -r major minor _ <<<"$NEXT"
+          version="v${major}.${minor}.$(TZ=Europe/Berlin date +%Y%m%d%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$version" -m "Release $version"
+          git push origin "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build & publish images for the new tag
-        if: steps.bump.outputs.new_tag != ''
+        if: steps.tag.outputs.version != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run docker.yml --ref "${{ steps.bump.outputs.new_tag }}"
+        run: gh workflow run docker.yml --ref "${{ steps.tag.outputs.version }}"
